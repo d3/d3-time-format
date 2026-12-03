@@ -133,8 +133,8 @@ export default function formatLocale(locale) {
     "d": parseDayOfMonth,
     "e": parseDayOfMonth,
     "f": parseMicroseconds,
-    "g": parseYear,
-    "G": parseFullYear,
+    "g": (d, string, i) => parseYear(d, string, i, true),
+    "G": (d, string, i) => parseFullYear(d, string, i, true),
     "H": parseHour24,
     "I": parseHour24,
     "j": parseDayOfYear,
@@ -197,7 +197,7 @@ export default function formatLocale(locale) {
 
   function newParse(specifier, Z) {
     return function(string) {
-      var d = newDate(1900, undefined, 1),
+      var d = newDate(1900),
           i = parseSpecifier(d, specifier, string += "", 0),
           week, day;
       if (i != string.length) return null;
@@ -239,6 +239,13 @@ export default function formatLocale(locale) {
         day = "Z" in d ? utcDate(newDate(d.y, 0, 1)).getUTCDay() : localDate(newDate(d.y, 0, 1)).getDay();
         d.m = 0;
         d.d = "W" in d ? (d.w + 6) % 7 + d.W * 7 - (day + 5) % 7 : d.w + d.U * 7 - (day + 6) % 7;
+      } else if (d.d === undefined) {
+        d.d = 1;
+        if (d.isoYear && d.m === 0) {
+          // If January 1 is in the previous ISO year, advance to Monday.
+          day = "Z" in d ? utcDate(newDate(d.y, 0, 1)).getUTCDay() : localDate(newDate(d.y, 0, 1)).getDay();
+          if (day === 0 || day > 4) d.d += (8 - day) % 7;
+        }
       }
 
       // If a time zone is specified, all fields are interpreted as UTC and then
@@ -434,14 +441,14 @@ function parseWeekNumberMonday(d, string, i) {
   return n ? (d.W = +n[0], i + n[0].length) : -1;
 }
 
-function parseFullYear(d, string, i) {
+function parseFullYear(d, string, i, isoYear = false) {
   var n = numberRe.exec(string.slice(i, i + 4));
-  return n ? (d.y = +n[0], i + n[0].length) : -1;
+  return n ? (d.y = +n[0], d.isoYear = isoYear, i + n[0].length) : -1;
 }
 
-function parseYear(d, string, i) {
+function parseYear(d, string, i, isoYear = false) {
   var n = numberRe.exec(string.slice(i, i + 2));
-  return n ? (d.y = +n[0] + (+n[0] > 68 ? 1900 : 2000), i + n[0].length) : -1;
+  return n ? (d.y = +n[0] + (+n[0] > 68 ? 1900 : 2000), d.isoYear = isoYear, i + n[0].length) : -1;
 }
 
 function parseZone(d, string, i) {
