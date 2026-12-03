@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {utcParse} from "d3-time-format";
+import {utcFormat, utcParse} from "d3-time-format";
 import {local, utc} from "./date.js";
 
 it("utcParse(specifier) coerces the specified specifier to a string", () => {
@@ -182,6 +182,24 @@ it("utcParse(\"%V %G\")(date) week number (ISO) and corresponding year", () => {
   assert.deepStrictEqual(p("00 1995"), null);
   assert.deepStrictEqual(p("54 1995"), null);
   assert.deepStrictEqual(p("X 1995"), null);
+});
+
+it("utcParse uses the first January day in the specified ISO week-year", () => {
+  const p = utcParse("%G-%B");
+  assert.deepStrictEqual(p("2021-January"), utc(2021, 0, 4));
+  assert.deepStrictEqual(p("2022-January"), utc(2022, 0, 3));
+  assert.deepStrictEqual(p("2023-January"), utc(2023, 0, 2));
+  assert.deepStrictEqual(p("2019-January"), utc(2019, 0, 1));
+  assert.deepStrictEqual(p("0000-January"), utc(0, 0, 3));
+  assert.deepStrictEqual(utcParse("%G")("2021"), utc(2021, 0, 4));
+  assert.strictEqual(utcFormat("%G-%B")(p("2021-January")), "2021-January");
+});
+
+it("utcParse preserves explicit days and calendar-year directives", () => {
+  assert.deepStrictEqual(utcParse("%G-%m-%d")("2021-01-01"), utc(2021, 0, 1));
+  assert.deepStrictEqual(utcParse("%G-%j")("2021-001"), utc(2021, 0, 1));
+  assert.deepStrictEqual(utcParse("%G %Y-%m")("2021 2022-01"), utc(2022, 0, 1));
+  assert.deepStrictEqual(utcParse("%Y-%m")("2021-01"), utc(2021, 0, 1));
 });
 
 it("utcParse(\"%Q\")(date) parses UNIX timestamps", () => {

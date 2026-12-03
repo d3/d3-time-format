@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {readFileSync} from "node:fs";
 import {it} from "vitest";
-import {timeFormatLocale, timeParse} from "d3-time-format";
+import {timeFormat, timeFormatLocale, timeParse} from "d3-time-format";
 import {local} from "./date.js";
 
 const fiFi = JSON.parse(readFileSync("./locale/fi-FI.json"));
@@ -98,6 +98,21 @@ it("timeParse(\"%V %g\")(date) parses week number (ISO) and corresponding two-di
   assert.deepStrictEqual(p("01 95"), local(1995,  0,  2));
   assert.deepStrictEqual(p("01 18"), local(2018,  0,  1));
   assert.deepStrictEqual(p("01 19"), local(2018, 11, 31));
+});
+
+it("timeParse uses the first January day in the specified ISO week-year", () => {
+  const p = timeParse("%g-%b");
+  assert.deepStrictEqual(p("21-Jan"), local(2021, 0, 4));
+  assert.deepStrictEqual(p("22-Jan"), local(2022, 0, 3));
+  assert.deepStrictEqual(p("23-Jan"), local(2023, 0, 2));
+  assert.deepStrictEqual(p("19-Jan"), local(2019, 0, 1));
+  assert.deepStrictEqual(p("21-Feb"), local(2021, 1, 1));
+  assert.strictEqual(timeFormat("%g-%b")(p("21-Jan")), "21-Jan");
+});
+
+it("timeParse uses the ISO week-year before applying a zone offset", () => {
+  const p = timeParse("%G-%m %H:%M %Z");
+  assert.deepStrictEqual(p("2021-01 00:15 +05:30"), new Date("2021-01-03T18:45:00Z"));
 });
 
 it("timeParse(\"%u %U %Y\")(date) parses numeric weekday (Monday), week number (Monday) and year", () => {
