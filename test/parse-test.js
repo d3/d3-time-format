@@ -301,3 +301,8 @@ it("timeParse(\"%b %d, %Y\")(date) doesn't crash when given weird strings", () =
     delete Object.prototype.foo;
   }
 });
+
+it("timeParse preserves leap days in years below 100", () => {
+  const date = timeParse("%Y-%m-%d")("0004-02-29");
+  assert.deepStrictEqual([date.getFullYear(), date.getMonth(), date.getDate()], [4, 1, 29]);
+});
