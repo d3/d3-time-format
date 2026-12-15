@@ -207,3 +207,8 @@ it("utcParse(\"%s.%f\")(date) parses UNIX timetamps in seconds and microseconds"
   assert.deepStrictEqual(p("631152000.123000"), utc(1990, 0, 1,  0,  0,  0, 123));
   assert.deepStrictEqual(p("631197296.789000"), utc(1990, 0, 1, 12, 34, 56, 789));
 });
+
+it("utcParse preserves leap days and day-of-year offsets in years below 100", () => {
+  assert.strictEqual(utcParse("%Y-%m-%d")("0004-02-29").toISOString(), "0004-02-29T00:00:00.000Z");
+  assert.strictEqual(utcParse("%Y-%j")("0000-061").toISOString(), "0000-03-01T00:00:00.000Z");
+});
