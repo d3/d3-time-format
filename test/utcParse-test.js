@@ -188,18 +188,23 @@ it("utcParse(\"%Q\")(date) parses UNIX timestamps", () => {
   const p = utcParse("%Q");
   assert.deepStrictEqual(p("0"), utc(1970, 0, 1));
   assert.deepStrictEqual(p("631152000000"), utc(1990, 0, 1));
+  assert.deepStrictEqual(p("-2208988800000"), utc(1900, 0, 1));
+  assert.strictEqual(p("-"), null);
 });
 
 it("utcParse(\"%s\")(date) parses UNIX timestamps in seconds", () => {
   const p = utcParse("%s");
   assert.deepStrictEqual(p("0"), utc(1970, 0, 1));
   assert.deepStrictEqual(p("631152000"), utc(1990, 0, 1));
+  assert.deepStrictEqual(p("-2208988800"), utc(1900, 0, 1));
+  assert.strictEqual(p("-"), null);
 });
 
 it("utcParse(\"%s.%L\")(date) parses UNIX timetamps in seconds and milliseconds", () => {
   const p = utcParse("%s.%L");
   assert.deepStrictEqual(p("631152000.123"), utc(1990, 0, 1,  0,  0,  0, 123));
   assert.deepStrictEqual(p("631197296.789"), utc(1990, 0, 1, 12, 34, 56, 789));
+  assert.deepStrictEqual(p("-1.999"), new Date(-1));
 });
 
 it("utcParse(\"%s.%f\")(date) parses UNIX timetamps in seconds and microseconds", () => {
