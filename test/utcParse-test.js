@@ -92,6 +92,12 @@ it("utcParse(\"\")(date) parses twelve hour, minute and second", () => {
   assert.deepStrictEqual(p("11:59:59 PM"), utc(1900, 0, 1, 23, 59, 59));
 });
 
+it("utcParse requires a numeric time zone to start at the current position", () => {
+  const p = utcParse("%Z%M");
+  assert.strictEqual(p("x+02"), null);
+  assert.strictEqual(p("x-02"), null);
+});
+
 it("utcParse(\"\")(date) parses timezone offset", () => {
   const p = utcParse("%m/%d/%Y %Z");
   assert.deepStrictEqual(p("01/02/1990 +0000"), utc(1990, 0, 2));
