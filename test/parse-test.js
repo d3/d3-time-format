@@ -301,3 +301,10 @@ it("timeParse(\"%b %d, %Y\")(date) doesn't crash when given weird strings", () =
     delete Object.prototype.foo;
   }
 });
+
+it("timeParse rejects week 53 in a 52-week ISO year", () => {
+  const parse = timeParse("%G-W%V-%w");
+  assert.strictEqual(parse("2021-W53-1"), null);
+  assert.strictEqual(parse("2019-W53-1"), null);
+  assert.deepStrictEqual(parse("2020-W53-0"), local(2021, 0, 3));
+});

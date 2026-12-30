@@ -207,3 +207,10 @@ it("utcParse(\"%s.%f\")(date) parses UNIX timetamps in seconds and microseconds"
   assert.deepStrictEqual(p("631152000.123000"), utc(1990, 0, 1,  0,  0,  0, 123));
   assert.deepStrictEqual(p("631197296.789000"), utc(1990, 0, 1, 12, 34, 56, 789));
 });
+
+it("utcParse rejects week 53 in a 52-week ISO year", () => {
+  const parse = utcParse("%G-W%V-%w");
+  assert.strictEqual(parse("2021-W53-1"), null);
+  assert.strictEqual(parse("2019-W53-1"), null);
+  assert.deepStrictEqual(parse("2015-W53-0"), utc(2016, 0, 3));
+});
