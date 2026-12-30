@@ -212,6 +212,12 @@ export default function formatLocale(locale) {
       // The am-pm flag is 0 for AM, and 1 for PM.
       if ("p" in d) d.H = d.H % 12 + d.p * 12;
 
+      // Count %j from January unless a later %d or %e specified the day of the month.
+      if (d.d === undefined) {
+        d.m = 0;
+        d.d = d.j;
+      }
+
       // If the month was not specified, inherit from the quarter.
       if (d.m === undefined) d.m = "q" in d ? d.q : 0;
 
@@ -466,7 +472,7 @@ function parseDayOfMonth(d, string, i) {
 
 function parseDayOfYear(d, string, i) {
   var n = numberRe.exec(string.slice(i, i + 3));
-  return n ? (d.m = 0, d.d = +n[0], i + n[0].length) : -1;
+  return n ? (d.m = 0, d.d = undefined, d.j = +n[0], i + n[0].length) : -1;
 }
 
 function parseHour24(d, string, i) {
