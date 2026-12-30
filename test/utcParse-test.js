@@ -50,6 +50,13 @@ it("utcParse(\"\")(date) parses month, date and year", () => {
   assert.strictEqual(p("jan 1, 1990"), null);
 });
 
+it("utcParse parses the day of year with or without a month", () => {
+  assert.deepStrictEqual(utcParse("%Y-%j")("2024-060"), utc(2024, 1, 29));
+  assert.deepStrictEqual(utcParse("%Y-%j (%b)")("2024-060 (Feb)"), utc(2024, 1, 29));
+  assert.deepStrictEqual(utcParse("%Y (%b) %j")("2024 (Feb) 060"), utc(2024, 1, 29));
+  assert.deepStrictEqual(utcParse("%Y-%j (%m)")("2023-060 (03)"), utc(2023, 2, 1));
+});
+
 it("utcParse(\"\")(date) parses locale date and time", () => {
   const p = utcParse("%c");
   assert.deepStrictEqual(p("1/1/1990, 12:00:00 AM"), utc(1990, 0, 1));
