@@ -179,6 +179,11 @@ it("timeParse(\"%B %d, %Y\")(date) parses month, date and year", () => {
   assert.strictEqual(p("jan 1, 1990"), null);
 });
 
+it("timeParse parses a day of year before or after a month", () => {
+  assert.deepStrictEqual(timeParse("%Y-%j (%m)")("2023-365 (12)"), local(2023, 11, 31));
+  assert.deepStrictEqual(timeParse("%Y (%m) %j")("2023 (12) 365"), local(2023, 11, 31));
+});
+
 it("timeParse(\"%j %m/%d/%Y\")(date) parses day of year and date", () => {
   const p = timeParse("%j %m/%d/%Y");
   assert.deepStrictEqual(p("001 01/01/1990"), local(1990, 0, 1));
