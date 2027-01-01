@@ -530,7 +530,7 @@ function formatMilliseconds(d, p) {
 }
 
 function formatMicroseconds(d, p) {
-  return formatMilliseconds(d, p) + "000";
+  return pad(d.getMilliseconds() * 1000, p, 6);
 }
 
 function formatMonthNumber(d, p) {
@@ -619,7 +619,7 @@ function formatUTCMilliseconds(d, p) {
 }
 
 function formatUTCMicroseconds(d, p) {
-  return formatUTCMilliseconds(d, p) + "000";
+  return pad(d.getUTCMilliseconds() * 1000, p, 6);
 }
 
 function formatUTCMonthNumber(d, p) {
