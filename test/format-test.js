@@ -209,6 +209,12 @@ it("timeFormat(\"%f\")(date) formats zero-padded microseconds", () => {
   assert.strictEqual(f(local(1990, 0, 1, 0, 0, 0, 432)), "432000");
 });
 
+it("timeFormat honors microsecond padding modifiers", () => {
+  const f = timeFormat("%-f|%_f|%0f");
+  assert.strictEqual(f(local(1990, 0, 1, 0, 0, 0, 0)), "0|     0|000000");
+  assert.strictEqual(f(local(1990, 0, 1, 0, 0, 0, 7)), "7000|  7000|007000");
+});
+
 it("timeFormat(\"%U\")(date) formats zero-padded week numbers", () => {
   const f = timeFormat("%U");
   assert.strictEqual(f(local(1990,  0,  1,  0)), "00");

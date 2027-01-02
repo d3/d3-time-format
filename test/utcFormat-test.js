@@ -224,6 +224,12 @@ it("utcFormat(\"%f\")(date) formats zero-padded microseconds", () => {
   assert.strictEqual(f(utc(1990, 0, 1, 0, 0, 0, 432)), "432000");
 });
 
+it("utcFormat honors microsecond padding modifiers", () => {
+  const f = utcFormat("%-f|%_f|%0f");
+  assert.strictEqual(f(utc(1990, 0, 1, 0, 0, 0, 0)), "0|     0|000000");
+  assert.strictEqual(f(utc(1990, 0, 1, 0, 0, 0, 7)), "7000|  7000|007000");
+});
+
 it("utcFormat(\"%U\")(date) formats zero-padded week numbers", () => {
   const f = utcFormat("%U");
   assert.strictEqual(f(utc(1990,  0,  1,  0)), "00");
